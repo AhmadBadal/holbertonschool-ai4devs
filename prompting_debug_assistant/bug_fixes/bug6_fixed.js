@@ -8,10 +8,8 @@ class PaymentProcessor {
       this.processCriticalPath(paymentData),
       this.timeoutPromise(this.criticalTimeout, 'critical_timeout')
     ]);
-
     this.processNonCriticalPath(paymentData, criticalResult)
       .catch(err => console.error('Async notification error:', err));
-
     return criticalResult;
   }
 
@@ -36,18 +34,11 @@ class PaymentProcessor {
 
   async quickFraudCheck(paymentData) {
     const rules = await this.getFraudRules();
-    const results = await Promise.allSettled(
-      rules.map(rule => this.evaluateRule(rule, paymentData))
-    );
-    const blocked = results.some(
-      r => r.status === 'fulfilled' && r.value.isBlocked
-    );
-    return { isBlocked: blocked };
+    const results = await Promise.allSettled(rules.map(r => this.evaluateRule(r, paymentData)));
+    return { isBlocked: results.some(r => r.status === 'fulfilled' && r.value.isBlocked) };
   }
 
-  timeoutPromise(ms, message) {
-    return new Promise((_, reject) =>
-      setTimeout(() => reject(new Error(message)), ms)
-    );
+  timeoutPromise(ms, msg) {
+    return new Promise((_, reject) => setTimeout(() => reject(new Error(msg)), ms));
   }
 }
