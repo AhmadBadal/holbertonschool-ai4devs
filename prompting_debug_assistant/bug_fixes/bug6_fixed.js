@@ -2,7 +2,6 @@ class PaymentProcessor {
   constructor() {
     this.criticalTimeout = 25000;
   }
-
   async processPayment(paymentData) {
     const criticalResult = await Promise.race([
       this.processCriticalPath(paymentData),
@@ -12,7 +11,6 @@ class PaymentProcessor {
       .catch(err => console.error('Async notification error:', err));
     return criticalResult;
   }
-
   async processCriticalPath(paymentData) {
     await this.validatePayment(paymentData);
     const [fraudResult, paymentResult] = await Promise.all([
@@ -23,7 +21,6 @@ class PaymentProcessor {
     await this.updateTransactionRecord(paymentResult);
     return paymentResult;
   }
-
   async processNonCriticalPath(paymentData, result) {
     await Promise.allSettled([
       this.sendUserEmail(paymentData.email),
@@ -31,13 +28,11 @@ class PaymentProcessor {
       this.updateAnalytics(result)
     ]);
   }
-
   async quickFraudCheck(paymentData) {
     const rules = await this.getFraudRules();
     const results = await Promise.allSettled(rules.map(r => this.evaluateRule(r, paymentData)));
     return { isBlocked: results.some(r => r.status === 'fulfilled' && r.value.isBlocked) };
   }
-
   timeoutPromise(ms, msg) {
     return new Promise((_, reject) => setTimeout(() => reject(new Error(msg)), ms));
   }
